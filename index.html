@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Flow Premium</title>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: rgba(15, 15, 15, 0.9);
+            --mint: #a7f3d0;
+            --rose: #fbcfe8;
+            --zinc: #525252;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+        body {
+            background: var(--bg);
+            color: white;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Мягкое фоновое свечение */
+        .bg-glow {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 10% 10%, rgba(167, 243, 208, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 90% 90%, rgba(251, 207, 232, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 550px;
+            padding: 25px;
+            animation: fadeIn 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card {
+            background: var(--card);
+            backdrop-filter: blur(50px);
+            -webkit-backdrop-filter: blur(50px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 60px;
+            padding: 80px 40px;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.9);
+            text-align: center;
+        }
+
+        .label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            color: var(--zinc);
+            margin-bottom: 25px;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: clamp(32px, 10vw, 60px);
+            font-weight: 200;
+            width: 100%;
+            text-align: center;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        .line {
+            height: 1px;
+            width: 60px;
+            background: linear-gradient(90deg, transparent, var(--mint), var(--rose), transparent);
+            margin: 0 auto 70px;
+            transition: width 0.8s ease;
+        }
+
+        input:focus ~ .line { width: 100%; }
+
+        .results {
+            display: grid;
+            grid-template-cols: 1fr 1fr;
+            gap: 20px;
+            transition: all 0.5s ease;
+        }
+
+        .res-item {
+            padding: 25px 10px;
+            border-radius: 35px;
+            background: rgba(255,255,255,0.02);
+            transition: 0.3s;
+        }
+
+        .tag {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--zinc);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .val { font-size: clamp(16px, 4vw, 24px); font-weight: 300; }
+        .val-minus { color: var(--rose); }
+        .val-plus { color: var(--mint); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    
+    <div class="app-container">
+        <div class="glass-card">
+            <span class="label">Input Price</span>
+            <input type="text" id="entry" placeholder="0.0000" autofocus autocomplete="off">
+            <div class="line"></div>
+
+            <div class="results" id="resGrid" style="opacity: 0.2;">
+                <div class="res-item">
+                    <span class="tag">Short -10</span>
+                    <div class="val val-minus" id="m10">—</div>
+                </div>
+                <div class="res-item">
+                    <span class="tag">Long +40</span>
+                    <div class="val val-plus" id="p40">—</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const entry = document.getElementById('entry');
+        const resGrid = document.getElementById('resGrid');
+        const m10Disp = document.getElementById('m10');
+        const p40Disp = document.getElementById('p40');
+
+        entry.addEventListener('input', (e) => {
+            let valStr = e.target.value.replace(',', '.');
+            const val = parseFloat(valStr);
+            
+            if (!isNaN(val)) {
+                resGrid.style.opacity = "1";
+                
+                // Расчет с поддержкой длинных чисел
+                const minusValue = val - 10;
+                const plusValue = val + 40;
+
+                m10Disp.textContent = formatNumber(minusValue);
+                p40Disp.textContent = formatNumber(plusValue);
+            } else {
+                resGrid.style.opacity = "0.2";
+                m10Disp.textContent = "—";
+                p40Disp.textContent = "—";
+            }
+        });
+
+        function formatNumber(num) {
+            // Ограничиваем до 10 знаков, убираем лишние нули в конце
+            return parseFloat(num.toFixed(10)).toString();
+        }
+    </script>
+</body>
+</html>
